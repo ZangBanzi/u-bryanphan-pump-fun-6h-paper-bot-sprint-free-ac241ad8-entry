@@ -30,6 +30,10 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ven
 
 import makefun_bot  # noqa: E402
 
+# Strategy constants, tuned against the kit's synthetic-session smoke
+# run: the stake is small enough to rotate across twenty-plus mints in
+# six hours, while the reserve and trade-count floors keep the bot out
+# of curves that only look alive for a few slots.
 SOL = makefun_bot.LAMPORTS_PER_SOL
 STAKE_LAMPORTS = SOL // 4                    # 0.25 SOL
 MIN_BUY_LAMPORTS = SOL // 100                # 0.01 SOL (guardrail round-trip floor)
@@ -42,6 +46,9 @@ MIN_TRADES = 15
 MIN_RUNUP = 1.25
 TIME_STOP_SLOTS = 20_000
 
+# Per-mint bookkeeping. "first" and "samples" feed the momentum test,
+# "peak" feeds the trailing stop, and "halved" remembers that the 2x
+# take-profit already fired so it cannot fire twice on one position.
 # mint -> {"first": float, "samples": [float], "entry": float|None,
 #          "peak": float, "entry_slot": int, "halved": bool}
 track = {}
